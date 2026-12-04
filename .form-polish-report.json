@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "Aufführungen": {
+      "placeholders_set": 7,
+      "defaults_keys": [
+        "beginn"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten einer Aufführung ohne Verknüpfung oder Mengenfeld, daher keine Formeln."
+    },
+    "Reservierungen": {
+      "placeholders_set": 11,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Gesamtpreis ist die Summe aus Erwachsenen und Ermäßigten mal den jeweiligen Preisen der Aufführung; die Anzahlen erhalten wegen der Formel keinen Standardwert."
+    },
+    "Platzbelegungen": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "belegung_status",
+        "preiskategorie"
+      ],
+      "computed_keys": [],
+      "reason": "Der Preis hängt von der Preiskategorie ab, was eine Fallunterscheidung erfordert und in dieser Grammatik nicht möglich ist, daher keine Formel."
+    }
+  }
+}

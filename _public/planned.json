@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "platz-reservieren",
+      "component": "designed/PlatzReservieren",
+      "title": "Platz reservieren",
+      "endpoints": [
+        {
+          "entity": "auffuehrungen",
+          "op": "list",
+          "fields": [
+            "titel",
+            "beginn",
+            "ort",
+            "anzahl_plaetze",
+            "preis_erwachsene",
+            "preis_ermaessigt",
+            "hinweis"
+          ],
+          "scope": "r.v_beginn > now()",
+          "scope_description": "Beginn nach jetzt"
+        },
+        {
+          "entity": "platzbelegungen",
+          "op": "list",
+          "fields": [
+            "auffuehrung",
+            "platznummer",
+            "belegung_status"
+          ],
+          "purpose": "availability",
+          "availability_fields": [
+            "auffuehrung",
+            "platznummer",
+            "belegung_status"
+          ],
+          "scope": "r.v_belegung_status == 'belegt'",
+          "scope_description": "Status des Platzes ist „Belegt“",
+          "max_records": 500
+        },
+        {
+          "entity": "reservierungen",
+          "op": "create",
+          "fields": [
+            "auffuehrung",
+            "besucher_vorname",
+            "besucher_nachname",
+            "email",
+            "telefon",
+            "anzahl_erwachsene",
+            "anzahl_ermaessigt",
+            "freunde",
+            "reservierungscode"
+          ],
+          "preset_fields": {
+            "status": "reserviert"
+          },
+          "main": true
+        },
+        {
+          "entity": "platzbelegungen",
+          "op": "create",
+          "fields": [
+            "reservierung",
+            "auffuehrung",
+            "reihe",
+            "platznummer",
+            "preiskategorie"
+          ],
+          "preset_fields": {
+            "belegung_status": "belegt"
+          }
+        }
+      ]
+    }
+  ]
+}

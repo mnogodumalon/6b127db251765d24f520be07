@@ -1,0 +1,25 @@
+{
+  "pages": {
+    "en": {
+      "Abendkasse": "Box office",
+      "Als bezahlt abhaken": "Mark as paid",
+      "Aufführung anlegen": "Create performance",
+      "Bezahlt": "Paid",
+      "Freie Plätze je Abend": "Available seats per show",
+      "Keine Reservierung zu dieser Eingabe gefunden.": "No reservation found for this input.",
+      "Keine Reservierungen in dieser Ansicht.": "No reservations in this view.",
+      "Keine verfallenen oder stornierten Reservierungen.": "No expired or canceled reservations.",
+      "Lege eine Aufführung an, damit Besucher Plätze reservieren können.": "Create a performance so visitors can reserve seats.",
+      "Noch keine Aufführung angelegt.": "No performance created yet.",
+      "Nächster Abend: {0} am {1} — noch {2} Plätze frei.": "Next show: {0} on {1} — {2} seats still available.",
+      "Offen an der Kasse": "Open at box office",
+      "Reservierungscode oder Name": "Reservation code or name",
+      "Verfallen lassen": "Let expire",
+      "Verfallen und storniert": "Expired and canceled",
+      "frei von {0}": "available of {0}",
+      "{0} haben noch nicht bezahlt — die Plätze können freigegeben werden.": "{0} have not paid yet — the seats can be released.",
+      "— nicht bezahlt, Beginn in weniger als 15 Minuten oder schon vorbei ({0}).": "— not paid, starts in less than 15 minutes or already past ({0})."
+    }
+  },
+  "v": 1
+}
