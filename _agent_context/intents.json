@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "flows": [
+    {
+      "path": "/intents/reservierung-bezahlt-abhaken",
+      "label": "Reservierung bezahlt abhaken",
+      "description": "An der Abendkasse die Reservierung per Reservierungscode finden und als bezahlt abhaken.",
+      "file": "src/pages/intents/ReservierungBezahltAbhakenPage.tsx",
+      "summary": "/**\n * Reservierung bezahlt abhaken — 3-Schritt-Wizard für die Abendkasse.\n * Steps: 1) Offene Reservierung per Reservierungscode wählen → 2) Name, Plätze und Gesamtpreis prüfen → 3) Als bezahlt abhaken.\n * Reads: reservierungen (+ Aufführung-Name). Writes: reservierungen (status=bezahlt, bezahlt_am=jetzt) via flow.submit.\n * Composes: IntentWizardShell, EntitySelectStep, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    },
+    {
+      "path": "/intents/reservierung-stornieren",
+      "label": "Reservierung stornieren",
+      "description": "Das Team storniert eine Reservierung, zum Beispiel auf telefonische Bitte, und gibt die Plätze wieder frei.",
+      "file": "src/pages/intents/ReservierungStornierenPage.tsx",
+      "summary": "/**\n * Reservierung stornieren — 3-Schritt-Wizard.\n * Steps: 1) Offene Reservierung per Code wählen → 2) Belegte Plätze prüfen → 3) Stornieren & Plätze freigeben.\n * Reads: reservierungen (nur Status „reserviert\"), platzbelegungen (nur „belegt\", nur der gewählten Reservierung). Writes: reservierungen.status, platzbelegungen.belegung_status (über den Flow-Hook).\n * Composes: IntentWizardShell, EntitySelectStep, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    }
+  ],
+  "unregistered_pages": []
+}

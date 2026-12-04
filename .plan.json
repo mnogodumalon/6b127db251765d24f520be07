@@ -126,8 +126,8 @@
             "mode": "all",
             "conditions": [
               {
-                "field": "beginn",
                 "op": "gt",
+                "field": "beginn",
                 "value": {
                   "rel": "now"
                 }
@@ -147,8 +147,8 @@
             "mode": "all",
             "conditions": [
               {
-                "field": "belegung_status",
                 "op": "eq",
+                "field": "belegung_status",
                 "value": "belegt"
               }
             ]
@@ -160,14 +160,14 @@
         {
           "entity": "reservierungen",
           "fields": {
+            "email": "user",
+            "freunde": "user",
+            "telefon": "user",
             "auffuehrung": "picked",
             "besucher_vorname": "user",
-            "besucher_nachname": "user",
-            "email": "user",
-            "telefon": "user",
-            "anzahl_erwachsene": "derived:page",
             "anzahl_ermaessigt": "derived:page",
-            "freunde": "user",
+            "anzahl_erwachsene": "derived:page",
+            "besucher_nachname": "user",
             "reservierungscode": "derived:record_key"
           },
           "fixed": {
@@ -198,10 +198,10 @@
         {
           "entity": "platzbelegungen",
           "fields": {
-            "reservierung": "picked",
-            "auffuehrung": "picked",
             "reihe": "user",
+            "auffuehrung": "picked",
             "platznummer": "user",
+            "reservierung": "picked",
             "preiskategorie": "user"
           },
           "fixed": {
@@ -221,8 +221,8 @@
       "editable": {
         "reservierungen": [
           "email",
-          "telefon",
-          "freunde"
+          "freunde",
+          "telefon"
         ]
       },
       "edit_own": false,
@@ -233,15 +233,11 @@
         "entity": "reservierungen",
         "fields": [
           {
-            "key": "besucher_vorname",
-            "required": true
-          },
-          {
-            "key": "besucher_nachname",
-            "required": true
-          },
-          {
             "key": "email",
+            "required": false
+          },
+          {
+            "key": "freunde",
             "required": false
           },
           {
@@ -249,8 +245,12 @@
             "required": false
           },
           {
-            "key": "freunde",
-            "required": false
+            "key": "besucher_vorname",
+            "required": true
+          },
+          {
+            "key": "besucher_nachname",
+            "required": true
           }
         ],
         "linkRef": null,
@@ -319,7 +319,9 @@
                 "7",
                 "8",
                 "9",
-                "10"
+                "10",
+                "11",
+                "12"
               ]
             },
             {
@@ -440,7 +442,7 @@
           ]
         }
       },
-      "brief": "# Public page `platz-reservieren`\nBesucher sehen auf der Startseite je Abend, wie viele Plätze noch frei sind. Sie wählen eine Aufführung und klicken im Saalplan ihre Plätze an (höchstens 8). Belegte Plätze sind im Saalplan ohne Namen als belegt markiert. Pro Platz wählen sie Erwachsene (14 Euro) oder ermäßigt (9 Euro) und sehen den Gesamtpreis sofort. Sie geben Namen, Kontaktdaten und optional Freunde an. Nach dem Absenden erhalten sie ihren Reservierungscode. Bezahlt wird an der Abendkasse.\n\n## Lists (declare exactly these in the surface)\n- `auffuehrungen`: columns `titel`, `beginn`, `ort`, `anzahl_plaetze`, `preis_erwachsene`, `preis_ermaessigt`, `hinweis`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"beginn\", \"op\": \"gt\", \"value\": {\"rel\": \"now\"}}]}\n- `platzbelegungen`: columns `auffuehrung`, `platznummer`, `belegung_status`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"belegung_status\", \"op\": \"eq\", \"value\": \"belegt\"}]}\n\n- `platzbelegungen.reihe` is a CHOICE of exactly these values (page setting „Reihen im Saal“), never typed; leave out a value whose unit is taken: A, B, C, D, E, F, G, H, I, J, K, L\n- `platzbelegungen.platznummer` is a CHOICE of exactly these values (page setting „Plätze je Reihe“), never typed; leave out a value whose unit is taken: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n## Creates (declare exactly these in the surface)\n- `reservierungen`: visitor fields `auffuehrung`, `besucher_vorname`, `besucher_nachname`, `email`, `telefon`, `freunde`; preset_fields {\"status\": \"reserviert\"}\n  - `reservierungscode` is the SUBMISSION's secret key (`derived:record_key`): `newRecordKey()` from `@/lib/journey` ONCE per send (a `useRef`), the SAME value in every record of that send, in the endpoint's `fields` and declared as its `\"key_field\": \"reservierungscode\"` — no control, never rendered, never in a list's fields, never in a table (the grant never answers it). After the success: `rememberSubmission('reservierungen', ids, key)` (`@/lib/journey`; `own.adopt(ids, key)` when you use `useOwnSubmission`). Never `useVisitorKey()` for it.\n  - `anzahl_erwachsene` is COMPUTED by the page from what this send carries and sent with it — no control, never asked: `count(preiskategorie, erwachsene)` (`count()` = the records created beside the main one, `count(f, v)` = those whose `f` is `v`)\n  - `anzahl_ermaessigt` is COMPUTED by the page from what this send carries and sent with it — no control, never asked: `count(preiskategorie, ermaessigt)` (`count()` = the records created beside the main one, `count(f, v)` = those whose `f` is `v`)\n- `platzbelegungen`: visitor fields `reservierung`, `auffuehrung`, `reihe`, `platznummer`, `preiskategorie`; preset_fields {\"belegung_status\": \"belegt\"}\n\n## One row per submission, one winner\n- `platzbelegungen`: ONE row per SUBMISSION — one send creates one record per option, so the row is neither the record (EF-46: nine rows for three people) nor the typed name (EF-43: two people with the same name became one row). The group key is the page's own device field; without one, the same name within a few seconds of `createdAt` is one send. Use the layer: `submissionsOf(platzbelegungen, { names: [] })` from `@/lib/journey` — `s.label` carries a time suffix when another send has the same name, `s.records` are the answers, and every stored record counts once in the sums (the smoke serves two sends: two records one second apart with the same key, one more of the same name two days earlier — it expects two rows).\n- A „most popular“/„best“ mark is exactly ONE option: `topOne(items, [most yes, then most maybe], earliest date)` from `@/lib/journey`, compared by id — never `count === Math.max(...)` (EF-44: a tie marked two dates).\n- Every button a thumb presses (a vote cell, a chip) is at least 44 px high: `min-h-11` (K8).\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+      "brief": "# Public page `platz-reservieren`\nBesucher sehen auf der Startseite je Abend, wie viele Plätze noch frei sind. Sie wählen eine Aufführung und klicken im Saalplan ihre Plätze an (höchstens 8). Belegte Plätze sind im Saalplan ohne Namen als belegt markiert. Pro Platz wählen sie Erwachsene (14 Euro) oder ermäßigt (9 Euro) und sehen den Gesamtpreis sofort. Sie geben Namen, Kontaktdaten und optional Freunde an. Nach dem Absenden erhalten sie ihren Reservierungscode. Bezahlt wird an der Abendkasse.\n\n## Lists (declare exactly these in the surface)\n- `auffuehrungen`: columns `titel`, `beginn`, `ort`, `anzahl_plaetze`, `preis_erwachsene`, `preis_ermaessigt`, `hinweis`, filter {\"mode\": \"all\", \"conditions\": [{\"op\": \"gt\", \"field\": \"beginn\", \"value\": {\"rel\": \"now\"}}]}\n- `platzbelegungen`: columns `auffuehrung`, `platznummer`, `belegung_status`, filter {\"mode\": \"all\", \"conditions\": [{\"op\": \"eq\", \"field\": \"belegung_status\", \"value\": \"belegt\"}]}\n\n- `platzbelegungen.reihe` is a CHOICE of exactly these values (page setting „Reihen im Saal“), never typed; leave out a value whose unit is taken: A, B, C, D, E, F, G, H, I, J, K, L\n- `platzbelegungen.platznummer` is a CHOICE of exactly these values (page setting „Plätze je Reihe“), never typed; leave out a value whose unit is taken: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12\n## Creates (declare exactly these in the surface)\n- `reservierungen`: visitor fields `email`, `freunde`, `telefon`, `auffuehrung`, `besucher_vorname`, `besucher_nachname`; preset_fields {\"status\": \"reserviert\"}\n  - `reservierungscode` is the SUBMISSION's secret key (`derived:record_key`): `newRecordKey()` from `@/lib/journey` ONCE per send (a `useRef`), the SAME value in every record of that send, in the endpoint's `fields` and declared as its `\"key_field\": \"reservierungscode\"` — no control, never rendered, never in a list's fields, never in a table (the grant never answers it). After the success: `rememberSubmission('reservierungen', ids, key)` (`@/lib/journey`; `own.adopt(ids, key)` when you use `useOwnSubmission`). Never `useVisitorKey()` for it.\n  - `anzahl_erwachsene` is COMPUTED by the page from what this send carries and sent with it — no control, never asked: `count(preiskategorie, erwachsene)` (`count()` = the records created beside the main one, `count(f, v)` = those whose `f` is `v`)\n  - `anzahl_ermaessigt` is COMPUTED by the page from what this send carries and sent with it — no control, never asked: `count(preiskategorie, ermaessigt)` (`count()` = the records created beside the main one, `count(f, v)` = those whose `f` is `v`)\n- `platzbelegungen`: visitor fields `reihe`, `auffuehrung`, `platznummer`, `reservierung`, `preiskategorie`; preset_fields {\"belegung_status\": \"belegt\"}\n\n## One row per submission, one winner\n- `platzbelegungen`: ONE row per SUBMISSION — one send creates one record per option, so the row is neither the record (EF-46: nine rows for three people) nor the typed name (EF-43: two people with the same name became one row). The group key is the page's own device field; without one, the same name within a few seconds of `createdAt` is one send. Use the layer: `submissionsOf(platzbelegungen, { names: [] })` from `@/lib/journey` — `s.label` carries a time suffix when another send has the same name, `s.records` are the answers, and every stored record counts once in the sums (the smoke serves two sends: two records one second apart with the same key, one more of the same name two days earlier — it expects two rows).\n- A „most popular“/„best“ mark is exactly ONE option: `topOne(items, [most yes, then most maybe], earliest date)` from `@/lib/journey`, compared by id — never `count === Math.max(...)` (EF-44: a tie marked two dates).\n- Every button a thumb presses (a vote cell, a chip) is at least 44 px high: `min-h-11` (K8).\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
     }
   ],
   "tools": [

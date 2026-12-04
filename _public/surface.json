@@ -43,14 +43,14 @@
           "entity": "reservierungen",
           "op": "create",
           "fields": [
+            "email",
+            "freunde",
+            "telefon",
             "auffuehrung",
             "besucher_vorname",
-            "besucher_nachname",
-            "email",
-            "telefon",
-            "anzahl_erwachsene",
             "anzahl_ermaessigt",
-            "freunde",
+            "anzahl_erwachsene",
+            "besucher_nachname",
             "reservierungscode"
           ],
           "preset_fields": {
@@ -62,10 +62,10 @@
           "entity": "platzbelegungen",
           "op": "create",
           "fields": [
-            "reservierung",
-            "auffuehrung",
             "reihe",
+            "auffuehrung",
             "platznummer",
+            "reservierung",
             "preiskategorie"
           ],
           "preset_fields": {
